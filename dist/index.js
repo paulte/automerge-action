@@ -12582,29 +12582,6 @@ module.exports = function (o, path) {
 
 // gutted from https://github.com/Polymer/observe-js/blob/master/src/observe.js
 function noop () {}
-function detectEval () {
-  // Don't test for eval if we're running in a Chrome App environment.
-  // We check for APIs set that only exist in a Chrome App context.
-  if (typeof chrome !== 'undefined' && chrome.app && chrome.app.runtime) {
-    return false
-  }
-
-  // Firefox OS Apps do not allow eval. This feature detection is very hacky
-  // but even if some other platform adds support for this function this code
-  // will continue to work.
-  if (typeof navigator != 'undefined' && navigator.getDeviceStorage) {
-    return false
-  }
-
-  try {
-    var f = new Function('', 'return true;')
-    return f()
-  } catch (ex) {
-    return false
-  }
-}
-
-var hasEval = detectEval()
 
 function isIndex (s) {
   return +s === s >>> 0 && s !== ''
@@ -12710,28 +12687,22 @@ function Path (parts, privateToken) {
   for (var i = 0; i < parts.length; i++) {
     this.push(String(parts[i]))
   }
-
-  if (hasEval && this.length) {
-    this.getValueFrom = this.compiledGetValueFromFn()
-  }
 }
 
-var pathCache = {}
+var pathCache = Object.create(null)
 
 function getPath (pathString) {
-  if (pathString instanceof Path)
-    return pathString
-
-  if (pathString == null || pathString.length == 0)
-    pathString = ''
-
-  if (typeof pathString != 'string') {
-    if (isIndex(pathString.length)) {
+  if (typeof pathString !== 'string') {
+    if (pathString instanceof Path)
+      return pathString
+    if (pathString == null || pathString.length == 0) {
+      pathString = ''
+    } else if (isIndex(pathString.length)) {
       // Constructed with array-like (pre-parsed) keys
       return new Path(pathString, constructorIsPrivate)
+    } else {
+      pathString = String(pathString)
     }
-
-    pathString = String(pathString)
   }
 
   var path = pathCache[pathString]
@@ -12742,7 +12713,7 @@ function getPath (pathString) {
   if (!parts)
     return invalidPath
 
-  var path = new Path(parts, constructorIsPrivate)
+  path = new Path(parts, constructorIsPrivate)
   pathCache[pathString] = path
   return path
 }
@@ -12776,7 +12747,12 @@ Path.prototype = createObject({
   },
 
   getValueFrom: function (obj, directObserver) {
-    for (var i = 0; i < this.length; i++) {
+    if (!(this.length > 0)) return obj
+    if (obj == null) return
+
+    // Give reads on the root object a separate inline cache from nested reads.
+    obj = obj[this[0]]
+    for (var i = 1; i < this.length; i++) {
       if (obj == null)
         return
       obj = obj[this[i]]
@@ -12794,41 +12770,25 @@ Path.prototype = createObject({
     }
   },
 
-  compiledGetValueFromFn: function () {
-    var str = ''
-    var pathString = 'obj'
-    str += 'if (obj != null'
-    var i = 0
-    var key
-    for (; i < (this.length - 1); i++) {
-      key = this[i]
-      pathString += isIdent(key) ? '.' + key : formatAccessor(key)
-      str += ' &&\n     ' + pathString + ' != null'
-    }
-    str += ')\n'
-
-    var key = this[i]
-    pathString += isIdent(key) ? '.' + key : formatAccessor(key)
-
-    str += '  return ' + pathString + ';\nelse\n  return undefined;'
-    return new Function('obj', str)
-  },
-
   setValueFrom: function (obj, value) {
-    if (!this.length)
-      return false
-
-    for (var i = 0; i < this.length - 1; i++) {
-      if (!isObject(obj))
+    for (var i = 0; i < this.length; i++) {
+      var key = String(this[i])
+      if (!isObject(obj) || key === '__proto__' ||
+          (typeof obj === 'function' && key === 'prototype')) {
         return false
-      obj = obj[this[i]]
+      }
+
+      if (i === this.length - 1) {
+        obj[key] = value
+        return true
+      }
+
+      if (!Object.prototype.hasOwnProperty.call(obj, key))
+        return false
+      obj = obj[key]
     }
 
-    if (!isObject(obj))
-      return false
-
-    obj[this[i]] = value
-    return true
+    return false
   }
 })
 
