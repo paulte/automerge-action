@@ -2591,9 +2591,9 @@ npm-run-path@^4.0.1:
     path-key "^3.0.0"
 
 object-resolve-path@^1.1.1:
-  version "1.1.1"
-  resolved "https://registry.yarnpkg.com/object-resolve-path/-/object-resolve-path-1.1.1.tgz#a7f8f93e8a20af80e44217ba7db54316d9d12232"
-  integrity sha512-SnDr0lPbDWDB8s6qbWAcDs2dZ4G7niCJpxihaf5g6wluZQd3yHtN4ApwoKz7pLdMnRlGrdXslO57MulC+h3Neg==
+  version "1.2.0"
+  resolved "https://registry.yarnpkg.com/object-resolve-path/-/object-resolve-path-1.2.0.tgz#33f81c4462c4bc68818c6a3f0b5bae8694245805"
+  integrity sha512-3AzmnZQs0R9CreVLBSTxJ6ht2V5ra2vaGoQ7Iuiw0H6PLnStzhd6JyxGuELe40+RdHgBX7aq5HB+IF/6mc2zug==
 
 onetime@^5.1.2:
   version "5.1.2"
