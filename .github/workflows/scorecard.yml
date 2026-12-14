@@ -14,8 +14,8 @@ on:
   push:
     branches: [ "main" ]
 
-# Declare default permissions as read only.
-permissions: read-all
+# Default to no token scopes; the analysis job declares its own.
+permissions: {}
 
 jobs:
   analysis:
