@@ -10,6 +10,7 @@
   },
 
   "dependencyDashboard": true,
+  "rebaseWhen": "behind-base-branch",
 
   "vulnerabilityAlerts": {
     "enabled": true
