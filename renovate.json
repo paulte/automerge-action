@@ -11,6 +11,7 @@
 
   "dependencyDashboard": true,
   "rebaseWhen": "behind-base-branch",
+  "minimumReleaseAge": "7 days",
 
   "vulnerabilityAlerts": {
     "enabled": true
