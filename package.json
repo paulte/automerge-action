@@ -36,11 +36,11 @@
   },
   "resolutions": {
     "picomatch": "^4.0.0",
-    "**/test-exclude/glob": "14.0.9",
+    "**/test-exclude/glob": "15.0.2",
     "**/test-exclude/minimatch": "11.0.13",
-    "**/jest-config/glob": "14.0.9",
-    "**/jest-runtime/glob": "14.0.9",
-    "**/@jest/reporters/glob": "14.0.9"
+    "**/jest-config/glob": "15.0.2",
+    "**/jest-runtime/glob": "15.0.2",
+    "**/@jest/reporters/glob": "15.0.2"
   },
   "prettier": {
     "trailingComma": "none",
