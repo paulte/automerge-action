@@ -9,7 +9,9 @@
     "enabled": true
   },
 
-  "dependencyDashboard": true,
+  "dependencyDashboard": {
+    "enabled": true
+  },
   "rebaseWhen": "behind-base-branch",
   "minimumReleaseAge": "7 days",
 
